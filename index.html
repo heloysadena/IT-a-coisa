@@ -1,0 +1,392 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BLACKWOOD | Ele nunca foi embora</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Creepster&family=Montserrat:wght@400;600;800&display=swap');
+
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050506;color:white;
+ font-family:Montserrat,sans-serif;overflow:hidden;
+}
+button{cursor:pointer;font-family:inherit}
+#game{
+ width:100vw;height:100dvh;position:relative;
+ overflow:hidden;background:#080a0c;
+}
+.screen{
+ position:absolute;inset:0;display:flex;
+ align-items:center;justify-content:center;
+ flex-direction:column;z-index:20;
+ background:radial-gradient(ellipse,#252124 0%,#080809 70%);
+ text-align:center;padding:20px;
+}
+h1{
+ font-family:Creepster,cursive;font-size:clamp(65px,14vw,125px);
+ color:#b51d26;letter-spacing:8px;
+ text-shadow:0 0 25px #a00000;
+ margin:0;
+}
+.subtitle{letter-spacing:5px;color:#aaa;font-size:11px;margin:10px}
+.btn{
+ background:#8f1019;border:1px solid #c52b35;color:white;
+ padding:15px 35px;margin-top:25px;font-weight:bold;
+ letter-spacing:3px;transition:.2s;
+}
+.btn:hover{background:#c21e29;transform:scale(1.04)}
+.hidden{display:none!important}
+
+/* CENÁRIO */
+#world{
+ position:absolute;inset:0;
+ background:
+ linear-gradient(180deg,rgba(0,0,0,.1),#000 95%),
+ url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1600') center/cover;
+ filter:brightness(.48);
+ transition:filter 1s;
+}
+#fog{
+ position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(90deg,transparent,#ffffff09,transparent);
+ animation:fog 9s infinite alternate;
+}
+@keyframes fog{from{transform:translateX(-20%)}to{transform:translateX(20%)}}
+
+#scene{
+ position:absolute;inset:0;display:flex;
+ flex-direction:column;align-items:center;
+ justify-content:center;text-align:center;
+ padding:25px;z-index:2;
+}
+#sceneTitle{
+ font-size:clamp(24px,5vw,48px);
+ letter-spacing:5px;text-shadow:0 2px 15px black;
+}
+#description{
+ max-width:600px;line-height:1.8;color:#ddd;
+ background:#0009;padding:15px;
+}
+#clown{
+ position:absolute;bottom:16%;left:50%;
+ transform:translateX(-50%);
+ font-size:clamp(80px,18vw,170px);
+ filter:drop-shadow(0 0 20px red);
+ opacity:0;transition:opacity .6s;
+}
+#balloon{
+ position:absolute;right:15%;top:30%;
+ font-size:65px;opacity:0;
+ animation:float 3s infinite alternate;
+}
+@keyframes float{to{transform:translateY(-25px)}}
+
+/* INTERFACE */
+#hud{
+ position:absolute;top:0;left:0;width:100%;
+ padding:18px;display:flex;justify-content:space-between;
+ z-index:5;font-size:11px;letter-spacing:2px;
+ text-shadow:0 2px 5px black;
+}
+#objective{
+ position:absolute;top:65px;left:18px;
+ font-size:12px;color:#ddd;z-index:5;
+ background:#0009;padding:10px;
+}
+#actions{
+ position:absolute;bottom:25px;left:0;width:100%;
+ display:flex;justify-content:center;gap:10px;
+ flex-wrap:wrap;z-index:10;padding:10px;
+}
+.action{
+ background:#111d;border:1px solid #92242b;
+ color:white;padding:13px 16px;font-size:11px;
+ letter-spacing:1px;
+}
+.action:active{background:#a11}
+#message{
+ position:absolute;top:43%;left:50%;
+ transform:translate(-50%,-50%);
+ background:#000e;padding:20px;
+ width:min(85%,450px);text-align:center;
+ z-index:15;line-height:1.7;
+ display:none;border:1px solid #8c151d;
+}
+#message button{margin:10px}
+#inventory{
+ position:absolute;right:18px;top:65px;
+ z-index:5;font-size:11px;color:#ddd;
+ text-align:right;
+}
+#danger{
+ position:absolute;inset:0;pointer-events:none;
+ box-shadow:inset 0 0 0 0 rgba(150,0,0,0);
+ transition:.3s;z-index:4;
+}
+.danger{box-shadow:inset 0 0 100px 25px #900!important}
+#flash{
+ position:absolute;inset:0;background:white;
+ opacity:0;pointer-events:none;z-index:30;
+}
+#ending{background:#050505}
+small{color:#888;margin-top:20px}
+</style>
+</head>
+
+<body>
+<div id="game">
+
+<div id="world"></div>
+<div id="fog"></div>
+<div id="danger"></div>
+<div id="flash"></div>
+
+<div id="menu" class="screen">
+ <div style="color:#aaa;letter-spacing:6px;font-size:10px">UMA HISTÓRIA DE TERROR</div>
+ <h1>BLACKWOOD</h1>
+ <div class="subtitle">ELE NUNCA FOI EMBORA</div>
+ <p style="color:#aaa;max-width:400px;line-height:1.8">
+  Uma cidade. Crianças desaparecidas.<br>
+  E algo que nunca deveria ter sido encontrado.
+ </p>
+ <button class="btn" onclick="startGame()">INICIAR JOGO</button>
+ <small>USE FONES DE OUVIDO PARA UMA EXPERIÊNCIA MELHOR</small>
+</div>
+
+<div id="gameover" class="screen hidden">
+ <h1 style="font-size:65px">FIM</h1>
+ <p>BLACKWOOD ainda não terminou com você.</p>
+ <button class="btn" onclick="startGame()">TENTAR NOVAMENTE</button>
+ <button class="action" onclick="showMenu()">MENU PRINCIPAL</button>
+</div>
+
+<div id="ending" class="screen hidden">
+ <h1 style="font-size:65px">BLACKWOOD</h1>
+ <p id="endingText"></p>
+ <button class="btn" onclick="startGame()">JOGAR NOVAMENTE</button>
+</div>
+
+<div id="hud" class="hidden">
+ <span>BLACKWOOD // 1987</span>
+ <span id="clock">23:47</span>
+</div>
+
+<div id="objective" class="hidden">OBJETIVO: INVESTIGUE A CIDADE</div>
+<div id="inventory" class="hidden">INVENTÁRIO: <span id="items">VAZIO</span></div>
+
+<div id="scene" class="hidden">
+ <h2 id="sceneTitle">A RUA PRINCIPAL</h2>
+ <p id="description"></p>
+ <div id="clown">🤡</div>
+ <div id="balloon">🎈</div>
+</div>
+
+<div id="message">
+ <p id="messageText"></p>
+ <button class="action" onclick="closeMessage()">CONTINUAR</button>
+</div>
+
+<div id="actions" class="hidden">
+ <button class="action" onclick="move('left')">← ESQUERDA</button>
+ <button class="action" onclick="move('forward')">EXPLORAR ↑</button>
+ <button class="action" onclick="move('right')">DIREITA →</button>
+ <button class="action" onclick="inspect()">INVESTIGAR</button>
+ <button class="action" onclick="hide()">ESCONDER</button>
+</div>
+</div>
+
+<script>
+const scenes=[
+ {
+ name:"A RUA PRINCIPAL",
+ description:"A chuva cai sobre Blackwood. As casas estão vazias. Um telefone público toca ao longe. Você percebe um balão vermelho preso em um poste.",
+ options:["CASA ABANDONADA","ESCOLA","PARQUE"],
+ },
+ {
+ name:"CASA ABANDONADA",
+ description:"A porta está entreaberta. Fotografias antigas cobrem a parede. Em uma delas, você aparece ao lado de uma criança que não lembra de ter conhecido.",
+ options:["RUA PRINCIPAL","PORÃO","QUARTO"],
+ },
+ {
+ name:"ESCOLA MUNICIPAL",
+ description:"As carteiras estão cobertas de poeira. No quadro, escrito com giz vermelho: VOCÊ VOLTOU.",
+ options:["RUA PRINCIPAL","SALA 13","CORREDOR"],
+ },
+ {
+ name:"PARQUE ABANDONADO",
+ description:"O parque está parado. A roda-gigante range mesmo sem vento. Uma música infantil toca de algum lugar.",
+ options:["RUA PRINCIPAL","BILHETERIA","ESGOTO"],
+ },
+ {
+ name:"PORÃO",
+ description:"O ar está pesado. Há recortes de jornal sobre desaparecimentos. Você encontra uma chave enferrujada.",
+ options:["CASA ABANDONADA"],
+ },
+ {
+ name:"SALA 13",
+ description:"Você encontra uma gravação antiga. Uma voz infantil sussurra: ele mora embaixo da cidade.",
+ options:["ESCOLA"],
+ },
+ {
+ name:"CORREDOR",
+ description:"As luzes piscam. No fim do corredor existe uma figura parada. Quando você pisca, ela desaparece.",
+ options:["ESCOLA"],
+ },
+ {
+ name:"BILHETERIA",
+ description:"Atrás do balcão existe um mapa dos esgotos. Um símbolo vermelho marca uma entrada secreta.",
+ options:["PARQUE ABANDONADO"],
+ },
+ {
+ name:"ESGOTO",
+ description:"Você chegou ao lugar onde tudo começou. Balões vermelhos flutuam na água escura. Uma risada ecoa atrás de você.",
+ options:["FINAL"],
+ }
+];
+
+let current=0;
+let collected=[];
+let visited=[];
+let fear=0;
+let gameActive=false;
+let monsterTimer;
+let locked=false;
+
+function startGame(){
+ current=0;collected=[];visited=[];fear=0;
+ gameActive=true;locked=false;
+ document.querySelectorAll('.screen').forEach(x=>x.classList.add('hidden'));
+ ['hud','objective','inventory','scene','actions'].forEach(id=>document.getElementById(id).classList.remove('hidden'));
+ document.getElementById('world').style.filter='brightness(.48)';
+ updateScene();
+ clearInterval(monsterTimer);
+ monsterTimer=setInterval(monsterEvent,18000);
+}
+
+function showMenu(){
+ gameActive=false;clearInterval(monsterTimer);
+ document.querySelectorAll('.screen').forEach(x=>x.classList.add('hidden'));
+ document.getElementById('menu').classList.remove('hidden');
+ ['hud','objective','inventory','scene','actions'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+}
+
+function updateScene(){
+ const s=scenes[current];
+ document.getElementById('sceneTitle').textContent=s.name;
+ document.getElementById('description').textContent=s.description;
+ document.getElementById('objective').textContent=
+ current===0?'OBJETIVO: INVESTIGUE A CIDADE':
+ current===4?'OBJETIVO: ENCONTRE UMA PISTA':
+ current===8?'OBJETIVO: DESCUBRA O QUE EXISTE AQUI':
+ 'OBJETIVO: EXPLORE E ENCONTRE PISTAS';
+ document.getElementById('items').textContent=collected.length?collected.join(', '):'VAZIO';
+ document.getElementById('clown').style.opacity='0';
+ document.getElementById('balloon').style.opacity=current===0||current===3||current===8?'1':'0';
+ visited.push(current);
+}
+
+function move(direction){
+ if(!gameActive||locked)return;
+ let s=scenes[current];
+ let next;
+
+ if(direction==='forward'){
+   next=s.options[Math.floor(Math.random()*s.options.length)];
+ }else if(direction==='left'){
+   next=s.options[0];
+ }else{
+   next=s.options[s.options.length-1];
+ }
+
+ if(next==='FINAL'){
+   finishGame();
+   return;
+ }
+
+ let index=scenes.findIndex(x=>x.name===next);
+ if(index<0)return;
+ current=index;
+ fear++;
+ updateScene();
+
+ if(Math.random()<.35)monsterEvent();
+}
+
+function inspect(){
+ if(!gameActive||locked)return;
+ let text='';
+ if(current===4&&!collected.includes('CHAVE')){
+   collected.push('CHAVE');
+   text='Você encontrou uma chave enferrujada. Ela parece abrir alguma coisa na escola.';
+ }else if(current===5&&!collected.includes('GRAVAÇÃO')){
+   collected.push('GRAVAÇÃO');
+   text='A gravação revela que a criatura vive nos esgotos da cidade.';
+ }else if(current===7&&!collected.includes('MAPA')){
+   collected.push('MAPA');
+   text='Você encontrou um mapa. Existe uma entrada secreta nos esgotos.';
+ }else if(current===8){
+   finishGame();return;
+ }else{
+   text='Você procura por pistas... Um ruído vem de algum lugar próximo.';
+   fear++;
+ }
+ showMessage(text);
+}
+
+function hide(){
+ if(!gameActive||locked)return;
+ showMessage('Você se escondeu atrás de um objeto. Por alguns segundos, tudo fica em silêncio. Então você escuta três batidas logo atrás de você.');
+ document.getElementById('danger').classList.remove('danger');
+}
+
+function monsterEvent(){
+ if(!gameActive||locked)return;
+ locked=true;
+ const clown=document.getElementById('clown');
+ clown.style.opacity='1';
+ document.getElementById('danger').classList.add('danger');
+ document.getElementById('description').textContent='Você percebe uma presença. Ela está olhando diretamente para você.';
+ setTimeout(()=>{
+   if(!gameActive)return;
+   clown.style.opacity='0';
+   document.getElementById('danger').classList.remove('danger');
+   document.getElementById('flash').style.opacity='.9';
+   setTimeout(()=>document.getElementById('flash').style.opacity='0',150);
+   showMessage('A figura desapareceu. No chão, há uma pequena mensagem: NÃO TENTE FUGIR.');
+   locked=false;
+ },2200);
+}
+
+function showMessage(text){
+ document.getElementById('messageText').textContent=text;
+ document.getElementById('message').style.display='block';
+ locked=true;
+}
+function closeMessage(){
+ document.getElementById('message').style.display='none';
+ locked=false;
+}
+
+function finishGame(){
+ gameActive=false;clearInterval(monsterTimer);
+ document.querySelectorAll('.screen').forEach(x=>x.classList.add('hidden'));
+ document.getElementById('ending').classList.remove('hidden');
+ document.getElementById('endingText').textContent=
+ collected.length>=2?
+ 'Você descobriu parte do segredo de Blackwood. Mas, quando sai dos esgotos, encontra um balão vermelho esperando por você. FIM... POR ENQUANTO.':
+ 'Você chegou ao fim sem encontrar todas as pistas. A criatura continua escondida. Talvez você devesse ter investigado mais.';
+}
+
+document.addEventListener('keydown',e=>{
+ if(e.key==='ArrowUp'||e.key==='w')move('forward');
+ if(e.key==='ArrowLeft'||e.key==='a')move('left');
+ if(e.key==='ArrowRight'||e.key==='d')move('right');
+ if(e.key==='e')inspect();
+});
+</script>
+</body>
+</html>
