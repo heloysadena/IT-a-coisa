@@ -3,824 +3,563 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>BLACKWOOD - Horror Game</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>BLACKWOOD | Horror Game</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;overflow:hidden;background:#030405;
- color:white;font-family:Arial,sans-serif;
- touch-action:none;
-}
+body{margin:0;overflow:hidden;background:#080a0c;color:white;font-family:Arial,sans-serif;touch-action:none}
 canvas{display:block}
-#loading,#menu,#ending{
- position:fixed;inset:0;z-index:20;
- display:flex;align-items:center;justify-content:center;
- flex-direction:column;text-align:center;
- background:radial-gradient(#251619,#030405 75%);
- padding:20px;
+#menu,#gameover,#victory{
+ position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;
+ justify-content:center;align-items:center;text-align:center;padding:25px;
+ background:radial-gradient(ellipse,#25282b 0%,#101113 55%,#030405 100%);
 }
-#loading{z-index:30}
-h1{
- font-family:Georgia,serif;
- font-size:clamp(55px,12vw,110px);
- color:#b51e2b;letter-spacing:8px;
- text-shadow:0 0 25px #a00;
- margin:10px;
-}
-.subtitle{letter-spacing:5px;color:#aaa;font-size:11px}
-button{
- background:#87131c;color:white;border:1px solid #bd303a;
- padding:15px 24px;font-weight:bold;
- letter-spacing:2px;margin:8px;
-}
-button:active{background:#c22}
-.hidden{display:none!important}
-#hud{
- position:fixed;inset:0;pointer-events:none;
- z-index:5;
-}
-#top{
- display:flex;justify-content:space-between;
- padding:15px;font-size:11px;letter-spacing:2px;
- text-shadow:0 2px 5px black;
-}
-#objective{
- position:absolute;top:55px;left:15px;
- background:#0009;padding:12px;
- font-size:11px;line-height:1.8;
-}
-#crosshair{
- position:absolute;top:50%;left:50%;
- transform:translate(-50%,-50%);
- color:#fff9;font-size:22px;
-}
-#hint{
- position:absolute;bottom:24%;width:100%;
- text-align:center;color:white;
- text-shadow:0 2px 5px black;font-size:12px;
-}
-#scare{
- position:fixed;inset:0;z-index:10;
- background:radial-gradient(transparent,#60000088);
- opacity:0;pointer-events:none;transition:.3s;
-}
-#scare.active{opacity:1}
-#toast{
- position:fixed;top:25%;left:50%;
- transform:translateX(-50%);
- background:#080808eF;border:1px solid #85202a;
- padding:18px;width:min(85%,400px);
- text-align:center;z-index:12;
- display:none;line-height:1.6;
-}
-#mobile{
- position:fixed;inset:0;z-index:8;
- pointer-events:none;
-}
-#stick{
- position:absolute;bottom:35px;left:25px;
- width:125px;height:125px;border-radius:50%;
- background:#ffffff12;border:2px solid #ffffff35;
- pointer-events:auto;touch-action:none;
-}
-#knob{
- position:absolute;width:48px;height:48px;
- left:36px;top:36px;border-radius:50%;
- background:#ffffff65;border:1px solid white;
-}
-#lookArea{
- position:absolute;right:0;top:20%;bottom:25%;
- width:55%;pointer-events:auto;
- touch-action:none;
-}
-#interact{
- position:absolute;right:25px;bottom:45px;
- width:85px;height:85px;border-radius:50%;
- background:#86131ccc;border:2px solid #df6570;
- pointer-events:auto;touch-action:none;
- font-size:10px;padding:5px;
-}
-#run{
- position:absolute;right:35px;bottom:145px;
- border-radius:50%;width:55px;height:55px;
- background:#222c;border:1px solid #aaa;
- pointer-events:auto;touch-action:none;
- font-size:10px;padding:0;
-}
-#tip{
- position:absolute;bottom:15px;width:100%;
- text-align:center;color:#aaa;font-size:10px;
- pointer-events:none;
-}
-@media(pointer:fine){
- #mobile{display:none}
-}
+h1{font-size:clamp(48px,11vw,100px);letter-spacing:12px;color:#bd171e;
+ text-shadow:0 0 15px #a00,0 0 45px #500;margin:0}
+.subtitle{letter-spacing:5px;color:#aaa;margin:12px}
+p{max-width:500px;line-height:1.6;color:#ccc}
+button{color:white;background:#651016;border:1px solid #c33;padding:14px 24px;
+ border-radius:5px;font-size:15px;cursor:pointer}
+#hud{display:none;position:fixed;inset:0;z-index:5;pointer-events:none}
+#top{display:flex;justify-content:space-between;padding:16px;text-shadow:0 2px 5px #000}
+#lives{font-size:23px;color:#e33;letter-spacing:5px}
+#clues{font-size:14px}
+#hint{position:absolute;top:65px;width:100%;text-align:center;color:#ddd;font-size:12px;text-shadow:0 2px 5px #000}
+#message{position:absolute;bottom:22%;width:100%;text-align:center;font-size:15px;text-shadow:0 2px 5px #000}
+#crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;background:white;border-radius:50%}
+#flashButton,#actionButton{position:absolute;bottom:25px;width:65px;height:65px;border-radius:50%;
+ pointer-events:auto;background:#15191dcc;border:1px solid #aaa;padding:0}
+#flashButton{right:20px;font-size:25px}
+#actionButton{right:98px;font-size:12px}
+#joystick{position:absolute;left:24px;bottom:25px;width:125px;height:125px;border:2px solid #ffffff55;
+ border-radius:50%;background:#ffffff18;pointer-events:auto;display:none}
+#stick{position:absolute;left:36px;top:36px;width:49px;height:49px;border-radius:50%;background:#ffffff99}
+#overlay{position:fixed;inset:0;z-index:8;pointer-events:none;background:#fff;opacity:0}
+#scare{display:none;position:fixed;inset:0;z-index:15;background:#090000;align-items:center;justify-content:center;flex-direction:column}
+#scareFace{font-size:120px;filter:drop-shadow(0 0 25px red)}
+#scareText{font-size:30px;color:#d11;letter-spacing:5px}
+@media(pointer:coarse){#joystick{display:block}}
 </style>
 </head>
-
 <body>
 
-<div id="loading">
- <h1 style="font-size:55px">BLACKWOOD</h1>
- <p>CARREGANDO A CIDADE...</p>
-</div>
-
-<div id="menu" class="hidden">
- <div class="subtitle">UMA EXPERIÊNCIA DE TERROR</div>
+<div id="menu">
  <h1>BLACKWOOD</h1>
- <p class="subtitle">ELE NUNCA FOI EMBORA.</p>
- <p style="max-width:350px;line-height:1.8;color:#aaa">
- Uma cidade abandonada. Três pistas desaparecidas.
- Uma criatura esperando por você.
- </p>
- <button id="play">INICIAR JOGO</button>
- <p style="font-size:10px;color:#888">
- COMPUTADOR: WASD + MOUSE<br>
- CELULAR: JOYSTICK + TOQUE
- </p>
+ <div class="subtitle">A CIDADE ESQUECIDA</div>
+ <p>Uma cidade abandonada. Oito pistas desaparecidas. Uma presença observa cada passo seu.</p>
+ <p>Encontre as pistas e descubra como escapar.</p>
+ <p style="font-size:12px;color:#999">Computador: WASD + mouse<br>Celular: controle na tela + deslize para olhar</p>
+ <button id="start">ENTRAR NA CIDADE</button>
 </div>
 
-<div id="hud" class="hidden">
- <div id="top">
-  <span>BLACKWOOD • 1987</span>
-  <span id="time">23:47</span>
- </div>
- <div id="objective">
-  OBJETIVO: ENCONTRE AS 3 PISTAS<br>
-  PISTAS: <span id="count">0/3</span>
- </div>
- <div id="crosshair">+</div>
- <div id="hint">EXPLORE A CIDADE</div>
+<div id="gameover" style="display:none">
+ <h1>FIM DE JOGO</h1><p>Você perdeu suas três vidas. Blackwood venceu.</p>
+ <button onclick="location.reload()">TENTAR NOVAMENTE</button>
 </div>
 
-<div id="mobile" class="hidden">
- <div id="lookArea"></div>
- <div id="stick"><div id="knob"></div></div>
- <button id="run">CORRER</button>
- <button id="interact">INVESTIGAR</button>
- <div id="tip">MOVA O JOYSTICK PARA ANDAR • ARRASTE A TELA PARA OLHAR</div>
-</div>
-
-<div id="scare"></div>
-<div id="toast"></div>
-
-<div id="ending" class="hidden">
- <div class="subtitle">CAPÍTULO 01 • FINAL</div>
- <h1 style="font-size:60px">BLACKWOOD</h1>
- <p id="endingText" style="max-width:400px;line-height:1.8"></p>
+<div id="victory" style="display:none">
+ <h1>VOCÊ ESCAPOU</h1><p>Você encontrou as oito pistas e conseguiu sair de Blackwood.</p>
  <button onclick="location.reload()">JOGAR NOVAMENTE</button>
 </div>
 
-<script type="importmap">
-{
- "imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
- }
-}
-</script>
+<div id="hud">
+ <div id="top">
+  <div>VIDAS<div id="lives">♥ ♥ ♥</div></div>
+  <div id="clues">PISTAS: 0/8</div>
+ </div>
+ <div id="hint">Encontre as pistas. Não deixe ele chegar perto.</div>
+ <div id="crosshair"></div>
+ <div id="message"></div>
+ <button id="flashButton">🔦</button>
+ <button id="actionButton">PEGAR</button>
+ <div id="joystick"><div id="stick"></div></div>
+</div>
+
+<div id="overlay"></div>
+<div id="scare"><div id="scareFace">🤡</div><div id="scareText">ELE TE ENCONTROU</div></div>
 
 <script type="module">
-import * as THREE from 'three';
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-/* CONFIGURAÇÃO */
+const $=id=>document.getElementById(id);
+let scene,camera,renderer,clock;
+let monster,flashlight,flashTarget,rain;
+let started=false,ended=false,flashOn=true;
+let yaw=0,pitch=0,lives=3,collected=0;
+let messageTime=0,damageCooldown=0;
+let keys={},joy={x:0,y:0};
+let clues=[],solids=[];
+const worldLength=310;
+const clueSpots=[[-8,-25],[12,-55],[-30,-82],[32,-112],[-10,-150],[40,-185],[-38,-225],[8,-270]];
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x080c12);
-scene.fog = new THREE.FogExp2(0x080c12,0.023);
+function say(t,seconds=3){$('message').textContent=t;messageTime=seconds}
+function mat(color,roughness=1){return new THREE.MeshStandardMaterial({color,roughness})}
 
-const camera = new THREE.PerspectiveCamera(
- 75,innerWidth/innerHeight,0.1,250
-);
-camera.position.set(0,1.7,12);
-
-const renderer = new THREE.WebGLRenderer({
- antialias:true
-});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-document.body.appendChild(renderer.domElement);
-
-/* LUZES */
-
-scene.add(new THREE.HemisphereLight(0x71809b,0x090608,0.45));
-
-const moon = new THREE.DirectionalLight(0x9ba8d0,1.1);
-moon.position.set(-15,30,10);
-moon.castShadow=true;
-scene.add(moon);
-
-const ambient = new THREE.AmbientLight(0x17131a,0.4);
-scene.add(ambient);
-
-/* TEXTURAS DE IMAGENS */
-
-const loader = new THREE.TextureLoader();
-loader.setCrossOrigin('anonymous');
-
-function texture(url,repeat=1){
- const t=loader.load(url);
- t.colorSpace=THREE.SRGBColorSpace;
- t.wrapS=t.wrapT=THREE.RepeatWrapping;
- t.repeat.set(repeat,repeat);
- return t;
+function addBox(parent,w,h,d,material,x,y,z){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
 }
 
-const asphalt = texture(
- 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1024&q=80'
-);
-const brick = texture(
- 'https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1024&q=80'
-);
-const wallTexture = texture(
- 'https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=512&q=80'
-);
-
-/* MATERIAIS */
-
-const groundMat = new THREE.MeshStandardMaterial({
- color:0x55545a,
- map:asphalt,
- roughness:1
-});
-
-const roadMat = new THREE.MeshStandardMaterial({
- color:0x25262a,roughness:1
-});
-
-const wallMat = new THREE.MeshStandardMaterial({
- color:0x4b4548,
- map:wallTexture,
- roughness:1
-});
-
-const darkMat = new THREE.MeshStandardMaterial({
- color:0x17151a,roughness:1
-});
-
-/* CHÃO */
-
-const ground = new THREE.Mesh(
- new THREE.PlaneGeometry(200,200),
- groundMat
-);
-ground.rotation.x=-Math.PI/2;
-ground.position.y=-0.04;
-ground.receiveShadow=true;
-scene.add(ground);
-
-const road = new THREE.Mesh(
- new THREE.PlaneGeometry(10,160),roadMat
-);
-road.rotation.x=-Math.PI/2;
-road.position.y=0;
-road.receiveShadow=true;
-scene.add(road);
-
-/* CONSTRUÇÃO DOS CENÁRIOS */
-
-const obstacles=[];
-const clues=[];
-const balloons=[];
-
-function box(x,y,z,w,h,d,mat,collision=true){
- const m=new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),mat
- );
- m.position.set(x,y,z);
- m.castShadow=true;
- m.receiveShadow=true;
- scene.add(m);
- if(collision)obstacles.push({x,z,w,d});
- return m;
+function makeWindow(parent,x,y,z,rot=0){
+ const frame=mat(0x282522);
+ const glass=new THREE.MeshStandardMaterial({color:0x333b42,roughness:.3,
+  emissive:0x55452b,emissiveIntensity:.18});
+ const g=new THREE.Group();
+ addBox(g,1.55,2.05,.16,frame,0,0,0);
+ addBox(g,1.28,1.78,.18,glass,0,0,.1);
+ addBox(g,.09,1.8,.2,frame,0,0,.2);
+ addBox(g,1.3,.09,.2,frame,0,0,.2);
+ g.position.set(x,y,z);g.rotation.y=rot;parent.add(g);
 }
 
-function house(x,z){
- const group=new THREE.Group();
+function makeHouse(x,z,variant=0){
+ const g=new THREE.Group();
+ const wallColors=[0x66615a,0x555b5d,0x62524b,0x51545a,0x6c6256];
+ const wall=mat(wallColors[variant%wallColors.length]);
+ const roof=mat(0x292627),wood=mat(0x30241f),stone=mat(0x77736b);
+ const w=11+(variant%3),h=8+(variant%2)*2,d=10+(variant%4);
 
- const base=new THREE.Mesh(
-  new THREE.BoxGeometry(8,5,7),wallMat
- );
- base.position.y=2.5;
- group.add(base);
+ // Main building
+ addBox(g,w,h,d,wall,0,h/2,0);
 
- const roof=new THREE.Mesh(
-  new THREE.ConeGeometry(6.2,3,4),
-  new THREE.MeshStandardMaterial({color:0x252126})
- );
- roof.rotation.y=Math.PI/4;
- roof.position.y=6.5;
- group.add(roof);
+ // Roof sections
+ const roofMesh=new THREE.Mesh(new THREE.ConeGeometry(w*.82,4.5,4),roof);
+ roofMesh.position.y=h+2;roofMesh.rotation.y=Math.PI/4;
+ roofMesh.castShadow=true;g.add(roofMesh);
 
- const door=new THREE.Mesh(
-  new THREE.BoxGeometry(1.2,2.5,.15),
-  darkMat
- );
- door.position.set(0,1.25,3.56);
- group.add(door);
+ // Chimney
+ addBox(g,1.5,4,1.5,mat(0x49413c),-w*.28,h+3,-1);
 
- for(let side of [-2.4,2.4]){
-  const window=new THREE.Mesh(
-   new THREE.BoxGeometry(1.2,1.2,.12),
-   new THREE.MeshStandardMaterial({
-    color:0x302b30,emissive:0x100808
-   })
-  );
-  window.position.set(side,3.1,3.56);
-  group.add(window);
+ // Front door and frame
+ addBox(g,2.1,3.6,.25,wood,0,1.8,d/2+.15);
+ addBox(g,1.55,3.1,.3,mat(0x51352a),0,1.55,d/2+.32);
+ const knob=new THREE.Mesh(new THREE.SphereGeometry(.1,8,8),mat(0xb28b42));
+ knob.position.set(.48,1.5,d/2+.5);g.add(knob);
+
+ // Front windows
+ makeWindow(g,-w*.3,4,d/2+.12);
+ makeWindow(g,w*.3,4,d/2+.12);
+
+ // Window ledges
+ addBox(g,2,.2,.55,stone,-w*.3,2.9,d/2+.2);
+ addBox(g,2,.2,.55,stone,w*.3,2.9,d/2+.2);
+
+ // Porch
+ addBox(g,5,.35,2.2,wood,0,.5,d/2+1);
+ for(const px of [-2,2]){
+  addBox(g,.25,3,.25,stone,px,1.8,d/2+1.8);
  }
+ // Steps
+ addBox(g,3,.25,.8,stone,0,.18,d/2+2.4);
 
- group.position.set(x,0,z);
- scene.add(group);
- obstacles.push({x,z,w:8.5,d:7.5});
+ // Side windows
+ makeWindow(g,w/2+.1,4,0,Math.PI/2);
+ makeWindow(g,-w/2-.1,4,0,-Math.PI/2);
+
+ g.position.set(x,0,z);scene.add(g);
+ solids.push({x,z,r:Math.max(w,d)*.65});
 }
 
-function tree(x,z){
- const trunk=new THREE.Mesh(
-  new THREE.CylinderGeometry(.25,.4,4),
-  new THREE.MeshStandardMaterial({color:0x30241d})
- );
- trunk.position.set(x,2,z);
- scene.add(trunk);
-
- const leaves=new THREE.Mesh(
-  new THREE.ConeGeometry(2.4,6,7),
-  new THREE.MeshStandardMaterial({color:0x101b18})
- );
- leaves.position.set(x,6,z);
- scene.add(leaves);
- obstacles.push({x,z,w:1,d:1});
+function makeShop(x,z){
+ const g=new THREE.Group();
+ addBox(g,15,9,12,mat(0x55504b),0,4.5,0);
+ addBox(g,16,.5,13,mat(0x252323),0,9,0);
+ addBox(g,5,3,.2,mat(0x222a2d),0,4,6.1);
+ addBox(g,14,.35,1.2,mat(0x7b1d20),0,8,6.5);
+ addBox(g,4,2,.2,mat(0x392d27),-4,1.5,6.15);
+ addBox(g,4,2,.2,mat(0x392d27),4,1.5,6.15);
+ g.position.set(x,0,z);scene.add(g);
+ solids.push({x,z,r:10});
 }
 
-function lamp(x,z){
- const pole=new THREE.Mesh(
-  new THREE.CylinderGeometry(.08,.13,7),
-  new THREE.MeshStandardMaterial({color:0x28262a})
- );
- pole.position.set(x,3.5,z);
- scene.add(pole);
-
- const light=new THREE.PointLight(0xffc18a,2,17);
- light.position.set(x,6.8,z);
- scene.add(light);
-
- const bulb=new THREE.Mesh(
-  new THREE.SphereGeometry(.2),
-  new THREE.MeshBasicMaterial({color:0xffd5a0})
- );
- bulb.position.copy(light.position);
- scene.add(bulb);
-
- setInterval(()=>{
-  light.intensity=Math.random()>.12?2:0.1;
- },900);
+function makeTree(x,z){
+ const g=new THREE.Group();
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.3,.55,5,8),mat(0x30251e));
+ trunk.position.y=2.5;g.add(trunk);
+ for(let i=0;i<4;i++){
+  const crown=new THREE.Mesh(new THREE.ConeGeometry(3.5-i*.5,5,8),mat(0x17251c));
+  crown.position.y=5+i*2;g.add(crown);
+ }
+ g.position.set(x,0,z);scene.add(g);
 }
 
-for(let z=-8;z>-100;z-=18){
- house(-13,z);
- house(13,z-8);
- tree(-21,z-6);
- tree(21,z);
- lamp(-5.5,z-3);
- lamp(5.5,z-12);
+function makeLamp(x,z){
+ const g=new THREE.Group();
+ addBox(g,.2,8,.2,mat(0x27292a),0,4,0);
+ addBox(g,1,.2,.2,mat(0x27292a),.4,7.8,0);
+ const bulb=new THREE.PointLight(0xffd49a,45,32,2);
+ bulb.position.set(.8,7.5,0);g.add(bulb);
+ const glass=new THREE.Mesh(new THREE.SphereGeometry(.28,12,12),
+ new THREE.MeshBasicMaterial({color:0xffd9a1}));
+ glass.position.copy(bulb.position);g.add(glass);
+ g.position.set(x,0,z);scene.add(g);
 }
 
-/* BALÕES */
+function makeRoad(){
+ addBox(scene,22,.12,worldLength,mat(0x292d31),0,.03,-worldLength/2+5);
+ addBox(scene,5,.3,worldLength,mat(0x77736b),-14,.05,-worldLength/2+5);
+ addBox(scene,5,.3,worldLength,mat(0x77736b),14,.05,-worldLength/2+5);
 
-function balloon(x,y,z){
- const group=new THREE.Group();
-
- const b=new THREE.Mesh(
-  new THREE.SphereGeometry(.55,24,24),
-  new THREE.MeshStandardMaterial({
-   color:0xd50020,roughness:.35,metalness:.1
-  })
- );
- b.scale.set(.85,1.1,.85);
- group.add(b);
-
- const string=new THREE.Mesh(
-  new THREE.CylinderGeometry(.008,.008,1.8),
-  new THREE.MeshBasicMaterial({color:0xaaa})
- );
- string.position.y=-1.25;
- group.add(string);
-
- group.position.set(x,y,z);
- scene.add(group);
- balloons.push(group);
+ for(let z=0;z>-worldLength;z-=13){
+  addBox(scene,.22,.04,5,mat(0xc1bca8),0,.1,z);
+ }
+ for(let z=-20;z>-worldLength;z-=42){
+  addBox(scene,110,.12,12,mat(0x303337),0,.04,z);
+  addBox(scene,110,.25,2,mat(0x77736b),0,.08,z-7);
+  addBox(scene,110,.25,2,mat(0x77736b),0,.08,z+7);
+ }
 }
 
-balloon(3,3,-18);
-balloon(-4,3,-45);
-balloon(2,3,-72);
-
-/* PISTAS */
-
-function clue(x,z,label){
- const group=new THREE.Group();
-
- const object=new THREE.Mesh(
-  new THREE.BoxGeometry(.65,.65,.65),
-  new THREE.MeshStandardMaterial({
-   color:0xffb52b,
-   emissive:0xaa4800,
-   emissiveIntensity:1.5
-  })
- );
- group.add(object);
-
- const glow=new THREE.PointLight(0xff9d30,1.5,5);
- glow.position.y=1;
- group.add(glow);
-
- group.position.set(x,.65,z);
- scene.add(group);
- clues.push({group,label,found:false});
+function makeCity(){
+ makeRoad();
+ let n=0;
+ for(let z=-15;z>-worldLength+10;z-=22){
+  makeHouse(-29,z,n++);
+  makeHouse(29,z-10,n++);
+  if(n%3===0)makeShop(-52,z-7);
+  if(n%4===0)makeShop(52,z-15);
+ }
+ for(let z=-5;z>-worldLength;z-=14){
+  makeTree(-18,z);makeTree(18,z-6);
+ }
+ for(let z=-8;z>-worldLength;z-=32){
+  makeLamp(-13,z);makeLamp(13,z-15);
+ }
+ // Distant buildings
+ for(let x=-85;x<=85;x+=22){
+  makeHouse(x,-worldLength+8,(x+100)%5);
+ }
 }
 
-clue(-10,-23,'FOTOGRAFIA ANTIGA');
-clue(10,-49,'CHAVE ENFERRUJADA');
-clue(-8,-77,'MAPA DOS ESGOTOS');
-
-/* ENTRADA DO ESGOTO */
-
-box(0,1,-94,5,2,1,darkMat,false);
-const sewer=new THREE.Mesh(
- new THREE.TorusGeometry(2,0.25,8,24,Math.PI),
- new THREE.MeshStandardMaterial({color:0x777777})
-);
-sewer.position.set(0,1.5,-93.3);
-sewer.rotation.z=Math.PI;
-scene.add(sewer);
-
-/* MONSTRO */
-
-const monster=new THREE.Group();
-
-const body=new THREE.Mesh(
- new THREE.CapsuleGeometry(.55,1.5,5,10),
- new THREE.MeshStandardMaterial({
-  color:0x171316,roughness:1
- })
-);
-body.position.y=1.25;
-monster.add(body);
-
-const head=new THREE.Mesh(
- new THREE.SphereGeometry(.48,20,20),
- new THREE.MeshStandardMaterial({
-  color:0xd9c6c2,roughness:.8
- })
-);
-head.position.y=2.5;
-monster.add(head);
-
-const hair=new THREE.Mesh(
- new THREE.SphereGeometry(.54,16,10,0,Math.PI*2,0,Math.PI/2),
- new THREE.MeshStandardMaterial({color:0x841c26})
-);
-hair.position.y=2.65;
-monster.add(hair);
-
-for(let x of [-.18,.18]){
- const eye=new THREE.Mesh(
-  new THREE.SphereGeometry(.065),
-  new THREE.MeshBasicMaterial({color:0xff1717})
- );
- eye.position.set(x,2.52,.43);
- monster.add(eye);
+function makeClue(x,z,index){
+ const g=new THREE.Group();
+ const paper=addBox(g,.8,1.1,.09,
+  new THREE.MeshStandardMaterial({color:0xd6c8a5,emissive:0x4a3516,emissiveIntensity:.6}),
+  0,1,0);
+ addBox(g,.48,.06,.12,mat(0x5c3b2a),0,1.2,.06);
+ const glow=new THREE.PointLight(0xffc76b,2.2,7);
+ glow.position.y=1.6;g.add(glow);
+ g.position.set(x,0,z);g.userData.index=index;scene.add(g);clues.push(g);
 }
 
-monster.position.set(15,0,-65);
-scene.add(monster);
+function makeMonster(){
+ monster=new THREE.Group();
+ const skin=new THREE.MeshStandardMaterial({color:0xe5ded0,roughness:.65});
+ const red=mat(0x8f1019),black=mat(0x171214);
+ // Body
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.75,2.3,6,12),black);
+ body.position.y=2;monster.add(body);
+ // Head
+ const head=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),skin);
+ head.scale.set(.9,1.2,.8);head.position.set(0,4.15,0);monster.add(head);
+ // Hair tufts
+ for(let i=0;i<12;i++){
+  const a=i/12*Math.PI*2;
+  const tuft=new THREE.Mesh(new THREE.SphereGeometry(.38,9,8),red);
+  tuft.position.set(Math.cos(a)*.9,4.75,Math.sin(a)*.65);
+  monster.add(tuft);
+ }
+ // Eyes and pupils
+ for(const x of [-.38,.38]){
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.18,12,12),
+   new THREE.MeshBasicMaterial({color:0x9d0000}));
+  eye.position.set(x,4.3,.73);monster.add(eye);
+  const pupil=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),
+   new THREE.MeshBasicMaterial({color:0x050000}));
+  pupil.position.set(x,4.3,.88);monster.add(pupil);
+ }
+ // Nose and smile
+ const nose=new THREE.Mesh(new THREE.SphereGeometry(.2,12,12),red);
+ nose.position.set(0,4,.84);monster.add(nose);
+ const smile=new THREE.Mesh(new THREE.TorusGeometry(.42,.07,8,24,Math.PI),
+  new THREE.MeshBasicMaterial({color:0x65000b}));
+ smile.position.set(0,3.72,.79);smile.rotation.z=Math.PI;monster.add(smile);
+ // Collar
+ const collar=new THREE.Mesh(new THREE.ConeGeometry(1.3,.7,12),red);
+ collar.position.y=3.15;collar.rotation.x=Math.PI;monster.add(collar);
+ // Red buttons
+ for(let y of [2.4,1.9,1.4]){
+  const b=new THREE.Mesh(new THREE.SphereGeometry(.1,8,8),red);
+  b.position.set(0,y,.72);monster.add(b);
+ }
+ monster.scale.set(1.15,1.15,1.15);
+ monster.position.set(8,0,-95);scene.add(monster);
+}
 
-/* COLISÕES */
+function makeRain(){
+ const count=1800;
+ const positions=new Float32Array(count*3);
+ for(let i=0;i<count;i++){
+  positions[i*3]=(Math.random()-.5)*90;
+  positions[i*3+1]=Math.random()*35;
+  positions[i*3+2]=(Math.random()-.5)*100;
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+ rain=new THREE.Points(geo,new THREE.PointsMaterial({
+  color:0x9eafbd,size:.09,transparent:true,opacity:.55
+ }));
+ scene.add(rain);
+}
+
+function setup(){
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x68727b);
+ scene.fog=new THREE.FogExp2(0x68727b,.0048);
+
+ camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,400);
+ camera.position.set(0,1.7,5);
+
+ renderer=new THREE.WebGLRenderer({antialias:true});
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.25;
+ document.body.appendChild(renderer.domElement);
+
+ clock=new THREE.Clock();
+ scene.add(new THREE.HemisphereLight(0xc5d4e3,0x29251f,2.0));
+ const moon=new THREE.DirectionalLight(0xc6d5e8,1.6);
+ moon.position.set(-40,70,20);moon.castShadow=true;
+ moon.shadow.mapSize.set(1024,1024);scene.add(moon);
+
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),
+  new THREE.MeshStandardMaterial({color:0x555951,roughness:1}));
+ ground.rotation.x=-Math.PI/2;ground.position.y=-.12;
+ ground.receiveShadow=true;scene.add(ground);
+
+ makeCity();
+ clueSpots.forEach((p,i)=>makeClue(p[0],p[1],i));
+ makeMonster();
+ makeRain();
+
+ flashlight=new THREE.SpotLight(0xfff1d5,100,45,Math.PI/7,.45,1.4);
+ flashlight.position.set(0,0,0);
+ flashlight.castShadow=true;
+ camera.add(flashlight);
+ flashTarget=new THREE.Object3D();
+ flashTarget.position.set(0,0,-1);
+ camera.add(flashTarget);
+ flashlight.target=flashTarget;
+ scene.add(camera);
+
+ window.addEventListener('resize',resize);
+}
+
+function resize(){
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+}
+
+function updateCamera(){
+ camera.rotation.order='YXZ';
+ camera.rotation.y=yaw;
+ camera.rotation.x=pitch;
+ flashlight.visible=flashOn;
+}
 
 function blocked(x,z){
- if(Math.abs(x)>25||z>18||z<-105)return true;
- for(const o of obstacles){
-  if(Math.abs(x-o.x)<o.w/2+.55 &&
-     Math.abs(z-o.z)<o.d/2+.55)return true;
+ if(Math.abs(x)>65||z>8||z<-worldLength+4)return true;
+ for(const s of solids){
+  if(Math.hypot(x-s.x,z-s.z)<s.r)return true;
  }
  return false;
 }
 
-/* CONTROLES */
-
-const keys={};
-let yaw=0;
-let pitch=0;
-let active=false;
-let running=false;
-let joystick={x:0,y:0};
-let collected=0;
-let monsterActive=false;
-let monsterCooldown=0;
-let lastTime=performance.now();
-
-window.addEventListener('keydown',e=>{
- keys[e.key.toLowerCase()]=true;
- if(e.key.toLowerCase()==='e')interact();
-});
-window.addEventListener('keyup',e=>{
- keys[e.key.toLowerCase()]=false;
- if(e.key.toLowerCase()==='shift')running=false;
-});
-
-renderer.domElement.addEventListener('click',()=>{
- if(active&&!isMobile())renderer.domElement.requestPointerLock?.();
-});
-
-document.addEventListener('mousemove',e=>{
- if(document.pointerLockElement===renderer.domElement){
-  yaw-=e.movementX*.002;
-  pitch-=e.movementY*.002;
-  pitch=THREE.MathUtils.clamp(pitch,-1.15,1.15);
- }
-});
-
-const isMobile=()=>('ontouchstart' in window)||navigator.maxTouchPoints>0;
-
-const stick=document.getElementById('stick');
-const knob=document.getElementById('knob');
-const look=document.getElementById('lookArea');
-
-let stickPointer=null;
-let lookPointer=null;
-let lastX=0,lastY=0;
-
-stick.addEventListener('pointerdown',e=>{
- stickPointer=e.pointerId;
- stick.setPointerCapture(e.pointerId);
- updateStick(e);
-});
-stick.addEventListener('pointermove',e=>{
- if(e.pointerId===stickPointer)updateStick(e);
-});
-function resetStick(){
- stickPointer=null;
- joystick.x=0;joystick.y=0;
- knob.style.transform='translate(0,0)';
-}
-stick.addEventListener('pointerup',resetStick);
-stick.addEventListener('pointercancel',resetStick);
-
-function updateStick(e){
- const r=stick.getBoundingClientRect();
- let dx=e.clientX-(r.left+r.width/2);
- let dy=e.clientY-(r.top+r.height/2);
- const max=40;
- const len=Math.hypot(dx,dy);
- if(len>max){dx=dx/len*max;dy=dy/len*max}
- joystick.x=dx/max;
- joystick.y=dy/max;
- knob.style.transform=`translate(${dx}px,${dy}px)`;
-}
-
-look.addEventListener('pointerdown',e=>{
- lookPointer=e.pointerId;
- lastX=e.clientX;lastY=e.clientY;
- look.setPointerCapture(e.pointerId);
-});
-look.addEventListener('pointermove',e=>{
- if(e.pointerId!==lookPointer)return;
- yaw-=(e.clientX-lastX)*.006;
- pitch-=(e.clientY-lastY)*.005;
- pitch=THREE.MathUtils.clamp(pitch,-1.15,1.15);
- lastX=e.clientX;lastY=e.clientY;
-});
-look.addEventListener('pointerup',()=>lookPointer=null);
-look.addEventListener('pointercancel',()=>lookPointer=null);
-
-document.getElementById('run').addEventListener('pointerdown',()=>{
- running=true;
-});
-document.getElementById('run').addEventListener('pointerup',()=>{
- running=false;
-});
-document.getElementById('run').addEventListener('pointercancel',()=>{
- running=false;
-});
-document.getElementById('interact').addEventListener('pointerdown',interact);
-
-/* INTERAÇÃO */
-
-function toast(text){
- const el=document.getElementById('toast');
- el.textContent=text;
- el.style.display='block';
- clearTimeout(toast.timer);
- toast.timer=setTimeout(()=>el.style.display='none',2800);
-}
-
-function interact(){
- if(!active)return;
-
- let nearest=null;
- let distance=Infinity;
-
- for(const c of clues){
-  if(c.found)continue;
-  const d=c.group.position.distanceTo(camera.position);
-  if(d<3.2&&d<distance){
-   nearest=c;distance=d;
-  }
- }
-
- if(nearest){
-  nearest.found=true;
-  nearest.group.visible=false;
-  collected++;
-  document.getElementById('count').textContent=collected+'/3';
-  toast('PISTA ENCONTRADA: '+nearest.label);
-  if(collected===3){
-   toast('VOCÊ ENCONTROU TODAS AS PISTAS. ENCONTRE A ENTRADA DOS ESGOTOS!');
-  }
-  return;
- }
-
- if(camera.position.distanceTo(new THREE.Vector3(0,1.5,-93))<6){
-  if(collected>=3){
-   finish();
-  }else{
-   toast('A ENTRADA ESTÁ TRANCADA. ENCONTRE AS 3 PISTAS.');
-  }
-  return;
- }
-
- toast('Não há nada para investigar aqui.');
-}
-
-/* MONSTRO */
-
-function scare(){
- const el=document.getElementById('scare');
- el.classList.add('active');
- setTimeout(()=>el.classList.remove('active'),1000);
- toast('VOCÊ NÃO ESTÁ SOZINHO...');
-}
-
-function monsterUpdate(dt){
- const distance=monster.position.distanceTo(camera.position);
- const target=new THREE.Vector3(
-  camera.position.x,0,camera.position.z
- );
-
- if(monsterActive){
-  const direction=target.clone().sub(monster.position);
-  direction.y=0;
-  direction.normalize();
-  monster.position.addScaledVector(direction,dt*2.3);
-  monster.lookAt(camera.position.x,0,camera.position.z);
-
-  if(distance<1.8){
-   scare();
-   monster.position.set(
-    camera.position.x+Math.random()*16-8,
-    0,
-    camera.position.z-20
-   );
-   monsterActive=false;
-   monsterCooldown=performance.now()+12000;
-  }
- }
-
- if(!monsterActive && performance.now()>monsterCooldown &&
-    camera.position.z<-30 && Math.random()<dt*.025){
-  monsterActive=true;
-  toast('VOCÊ ESCUTA PASSOS ATRÁS DE VOCÊ...');
- }
-}
-
-/* FINAL */
-
-function finish(){
- active=false;
- document.getElementById('hud').classList.add('hidden');
- document.getElementById('mobile').classList.add('hidden');
- document.getElementById('ending').classList.remove('hidden');
- document.getElementById('endingText').textContent=
- 'Você encontrou as três pistas e chegou ao lugar onde tudo começou. Mas, quando olha para trás, encontra um balão vermelho flutuando ao lado da entrada. Uma voz sussurra: VOCÊ VOLTARÁ.';
-}
-
-/* MOVIMENTAÇÃO */
-
-function updatePlayer(dt){
- if(!active)return;
-
+function movePlayer(dt){
  let forward=0,side=0;
-
- if(keys['w']||keys['arrowup'])forward+=1;
- if(keys['s']||keys['arrowdown'])forward-=1;
- if(keys['a']||keys['arrowleft'])side-=1;
- if(keys['d']||keys['arrowright'])side+=1;
-
- forward+=-joystick.y;
- side+=joystick.x;
-
- const length=Math.hypot(forward,side);
- if(length>1){forward/=length;side/=length}
-
- const speed=(running||keys['shift']?7:3.8)*dt;
-
- const dx=(-Math.sin(yaw)*forward+
- Math.cos(yaw)*side)*speed;
- const dz=(-Math.cos(yaw)*forward-
- Math.sin(yaw)*side)*speed;
-
- let nx=camera.position.x+dx;
- let nz=camera.position.z+dz;
-
- if(!blocked(nx,camera.position.z))camera.position.x=nx;
- if(!blocked(camera.position.x,nz))camera.position.z=nz;
-
- camera.rotation.order='YXZ';
- camera.rotation.y=yaw;
- camera.rotation.x=pitch;
-
+ if(keys.KeyW||keys.ArrowUp)forward++;
+ if(keys.KeyS||keys.ArrowDown)forward--;
+ if(keys.KeyA||keys.ArrowLeft)side--;
+ if(keys.KeyD||keys.ArrowRight)side++;
+ forward+=-joy.y;side+=joy.x;
+ const len=Math.hypot(forward,side);
+ if(len>1){forward/=len;side/=len}
+ const speed=9*dt;
+ const dx=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed;
+ const dz=(-Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed;
+ const p=camera.position;
+ if(!blocked(p.x+dx,p.z))p.x+=dx;
+ if(!blocked(p.x,p.z+dz))p.z+=dz;
 }
 
-/* RELÓGIO */
-
-let seconds=0;
-function clockUpdate(dt){
- seconds+=dt;
- const minute=Math.floor(seconds/4)%60;
- document.getElementById('time').textContent=
- '23:'+String((47+minute)%60).padStart(2,'0');
-}
-
-/* LOOP */
-
-function animate(now){
- requestAnimationFrame(animate);
- const dt=Math.min((now-lastTime)/1000,.05);
- lastTime=now;
-
- updatePlayer(dt);
- monsterUpdate(dt);
- clockUpdate(dt);
-
- balloons.forEach((b,i)=>{
-  b.position.y=3+Math.sin(now*.001+i*2)*.25;
-  b.rotation.y+=dt*.2;
- });
-
- clues.forEach((c,i)=>{
-  if(c.found)return;
-  c.group.rotation.y+=dt*.8;
-  c.group.position.y=.65+Math.sin(now*.002+i)*.12;
- });
-
- if(active){
-  const nearest=clues.some(c=>!c.found&&
-   c.group.position.distanceTo(camera.position)<3.2);
-  const nearSewer=camera.position.distanceTo(
-   new THREE.Vector3(0,1.5,-93)
-  )<6;
-  document.getElementById('hint').textContent=
-   nearest?'PRESSIONE E OU INVESTIGAR':
-   nearSewer?'INVESTIGUE A ENTRADA':
-   monsterActive?'CORRA! TEM ALGO ATRÁS DE VOCÊ':'EXPLORE A CIDADE';
+function updateClues(){
+ for(const c of clues){
+  if(c.userData.found)continue;
+  c.rotation.y+=.012;
+  c.position.y= Math.sin(clock.elapsedTime*2+c.userData.index)*.08;
  }
+}
 
+function tryInteract(){
+ let nearest=null,best=3.2;
+ for(const c of clues){
+  if(c.userData.found)continue;
+  const d=camera.position.distanceTo(c.position);
+  if(d<best){best=d;nearest=c}
+ }
+ if(nearest){
+  nearest.userData.found=true;
+  nearest.visible=false;
+  collected++;
+  $('clues').textContent=`PISTAS: ${collected}/8`;
+  say('Pista encontrada! '+collected+' de 8.',3);
+  if(collected===8)say('Todas as pistas! Procure a saída no fim da rua.',5);
+  return;
+ }
+ if(collected===8 && camera.position.z < -worldLength+15){
+  win();
+ }
+}
+
+function loseLife(){
+ if(invulnerable||ended)return;
+ invulnerable=true;lives--;
+ $('lives').textContent='♥ '.repeat(lives);
+ $('scare').style.display='flex';
+ $('overlay').style.opacity='.35';
+ setTimeout(()=>{
+  $('scare').style.display='none';
+  $('overlay').style.opacity='0';
+  if(lives<=0){gameOver();return}
+  camera.position.set(0,1.7,5);
+  monster.position.set(10,0,-85);
+  say('Você perdeu uma vida. Cuidado!',3);
+  invulnerable=false;
+ },1100);
+}
+
+function updateMonster(dt){
+ const p=camera.position;
+ const m=monster.position;
+ const dx=p.x-m.x,dz=p.z-m.z;
+ const dist=Math.hypot(dx,dz);
+ const alertRange=collected>=5?95:70;
+ if(dist<alertRange){
+  const direction=new THREE.Vector3(dx,0,dz).normalize();
+  const speed=collected>=5?7.7:6.3;
+  m.x+=direction.x*speed*dt;
+  m.z+=direction.z*speed*dt;
+  monster.rotation.y=Math.atan2(dx,dz);
+  monster.position.y=Math.abs(Math.sin(clock.elapsedTime*10))*.12;
+ }
+ if(dist<2.2)loseLife();
+}
+
+function updateRain(dt){
+ const pos=rain.geometry.attributes.position;
+ for(let i=0;i<pos.count;i++){
+  let y=pos.getY(i)-30*dt;
+  let x=pos.getX(i),z=pos.getZ(i);
+  if(y<0){y=30;x=(Math.random()-.5)*90;z=(Math.random()-.5)*100}
+  pos.setXYZ(i,x,y,z);
+ }
+ pos.needsUpdate=true;
+ rain.position.set(camera.position.x,0,camera.position.z);
+}
+
+function gameOver(){
+ ended=true;$('hud').style.display='none';$('gameover').style.display='flex';
+}
+function win(){
+ ended=true;$('hud').style.display='none';$('victory').style.display='flex';
+}
+
+function animate(){
+ requestAnimationFrame(animate);
+ if(!renderer)return;
+ const dt=Math.min(clock.getDelta(),.04);
+ if(started&&!ended){
+  movePlayer(dt);
+  updateCamera();
+  updateClues();
+  updateMonster(dt);
+  updateRain(dt);
+  if(messageTime>0){messageTime-=dt;if(messageTime<=0)$('message').textContent=''}
+ }
  renderer.render(scene,camera);
 }
-requestAnimationFrame(animate);
 
-/* INICIAR */
+$('start').onclick=()=>{
+ if(started)return;
+ started=true;
+ $('menu').style.display='none';
+ $('hud').style.display='block';
+ say('A cidade está silenciosa demais...',4);
+ if(matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.();
+};
 
-function start(){
- document.getElementById('loading').classList.add('hidden');
- document.getElementById('menu').classList.remove('hidden');
-}
+$('flashButton').onclick=()=>{
+ flashOn=!flashOn;
+ $('flashButton').textContent=flashOn?'🔦':'🌑';
+ flashlight.visible=flashOn;
+};
 
-document.getElementById('play').addEventListener('click',()=>{
- active=true;
- camera.position.set(0,1.7,12);
- yaw=0;pitch=0;
- document.getElementById('menu').classList.add('hidden');
- document.getElementById('hud').classList.remove('hidden');
- if(isMobile()){
-  document.getElementById('mobile').classList.remove('hidden');
- }else{
-  renderer.domElement.requestPointerLock?.();
+$('actionButton').onclick=tryInteract;
+
+document.addEventListener('keydown',e=>keys[e.code]=true);
+document.addEventListener('keyup',e=>keys[e.code]=false);
+
+document.addEventListener('mousemove',e=>{
+ if(document.pointerLockElement===renderer?.domElement){
+  yaw-=e.movementX*.002;
+  pitch-=e.movementY*.002;
+  pitch=Math.max(-1.35,Math.min(1.35,pitch));
  }
 });
 
-window.addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
+const joyArea=$('joystick'),stick=$('stick');
+let joyTouch=null;
+joyArea.addEventListener('pointerdown',e=>{
+ joyTouch=e.pointerId;joyArea.setPointerCapture(joyTouch);
 });
+joyArea.addEventListener('pointermove',e=>{
+ if(e.pointerId!==joyTouch)return;
+ const r=joyArea.getBoundingClientRect();
+ let x=e.clientX-(r.left+r.width/2);
+ let y=e.clientY-(r.top+r.height/2);
+ const len=Math.hypot(x,y),max=40;
+ if(len>max){x=x/len*max;y=y/len*max}
+ joy.x=x/max;joy.y=y/max;
+ stick.style.transform=`translate(${x}px,${y}px)`;
+});
+function resetJoy(){
+ joyTouch=null;joy.x=0;joy.y=0;stick.style.transform='translate(0,0)';
+}
+joyArea.addEventListener('pointerup',resetJoy);
+joyArea.addEventListener('pointercancel',resetJoy);
 
-start();
+let lookTouch=null,lastX=0,lastY=0;
+rendererTouchSetup();
+function rendererTouchSetup(){
+ document.addEventListener('touchstart',e=>{
+  if(!started||e.target.closest('button')||e.target.closest('#joystick'))return;
+  const t=e.changedTouches[0];
+  lookTouch=t.identifier;lastX=t.clientX;lastY=t.clientY;
+ },{passive:false});
+ document.addEventListener('touchmove',e=>{
+  if(lookTouch===null)return;
+  for(const t of e.changedTouches){
+   if(t.identifier===lookTouch){
+    yaw-=(t.clientX-lastX)*.006;
+    pitch-=(t.clientY-lastY)*.006;
+    pitch=Math.max(-1.25,Math.min(1.25,pitch));
+    lastX=t.clientX;lastY=t.clientY;
+   }
+  }
+ },{passive:false});
+ document.addEventListener('touchend',e=>{
+  for(const t of e.changedTouches)if(t.identifier===lookTouch)lookTouch=null;
+ });
+}
 
+setup();
+animate();
 </script>
 </body>
 </html>
